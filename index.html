@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drone Flight Simulator | LiteBee & Scratch STEM Education</title>
+    <!-- Dummy Favicon to prevent 404 -->
+    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome for beautiful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark-glass fixed-top py-2">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold d-flex align-items-center" href="#">
+                <i class="fa-solid fa-helicopter text-primary me-2 logo-spin"></i>
+                <span class="bg-gradient-primary-text">GHOST II SIMULATOR</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto align-items-center">
+                    <li class="nav-item dropdown ms-3">
+                        <a class="nav-link dropdown-toggle btn btn-sm btn-outline-secondary px-3 py-1 text-light d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fa-solid fa-list-check me-2 text-warning"></i>Select Mission
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark">
+                            <li><a class="dropdown-item" href="#" onclick="loadMission(1)"><i class="fa-solid fa-circle-play text-success me-2"></i>Mission 1: Demo Flight Pattern</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="loadMission(2)"><i class="fa-solid fa-crosshairs text-info me-2"></i>Mission 2: Calibrate & Snapshot</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="loadMission(3)"><i class="fa-solid fa-video text-danger me-2"></i>Mission 3: Recording Orbit</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="loadMission(4)"><i class="fa-solid fa-gamepad text-primary me-2"></i>Mission 4: Interactive Controller</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="loadMission(5)"><i class="fa-solid fa-arrows-spin text-purple me-2"></i>Mission 5: Automated Square Loop</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item ms-3">
+                        <a class="nav-link text-light-hover" href="#" data-bs-toggle="modal" data-bs-target="#teacherModal">
+                            <i class="fa-solid fa-chalkboard-user me-1"></i>Teacher Portal
+                        </a>
+                    </li>
+                    <li class="nav-item ms-2">
+                        <a class="nav-link text-light-hover" href="#" data-bs-toggle="modal" data-bs-target="#adminModal">
+                            <i class="fa-solid fa-user-gear me-1"></i>Admin Dashboard
+                        </a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-outline-light btn-sm me-2 d-flex align-items-center" onclick="exportBlocks()" title="Export Program XML">
+                        <i class="fa-solid fa-download me-1"></i>Export
+                    </button>
+                    <label class="btn btn-outline-light btn-sm me-3 mb-0 d-flex align-items-center" title="Import Program XML">
+                        <i class="fa-solid fa-upload me-1"></i>Import
+                        <input type="file" id="importBlocks" style="display: none;" accept=".xml">
+                    </label>
+                    <div class="form-check form-switch me-2">
+                        <input class="form-check-input" type="checkbox" id="themeSwitch">
+                        <label class="form-check-label" for="themeSwitch">
+                            <i class="fa-solid fa-sun text-warning" id="themeIcon"></i>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Grid Layout -->
+    <div class="container-fluid main-container mt-5 pt-3">
+        <!-- Top Bar: Exec Controls, Instruments, Compact Remote -->
+        <div class="row g-3 px-2 flex-shrink-0 mb-1">
+            <div class="col-12">
+                <div class="card glass-card w-100">
+                    <div class="card-body p-2 d-flex flex-row flex-wrap justify-content-between align-items-center gap-3">
+                        <!-- Section 1: Run & Controls -->
+                        <div class="d-flex align-items-center gap-2 border-end pe-3" style="border-color: var(--border-color) !important;">
+                            <button class="btn btn-success fw-bold px-3 py-2 btn-run-animate" id="btnRun" onclick="runCode()">
+                                <i class="fa-solid fa-play me-2"></i>RUN BLOCKS
+                            </button>
+                            <button class="btn btn-warning btn-ctrl px-3 py-2" id="btnPause" onclick="pauseSimulation()" disabled title="Pause">
+                                <i class="fa-solid fa-pause text-dark"></i>
+                            </button>
+                            <button class="btn btn-danger btn-ctrl px-3 py-2" id="btnStop" onclick="stopSimulation()" disabled title="Stop">
+                                <i class="fa-solid fa-stop"></i>
+                            </button>
+                            <button class="btn btn-info btn-ctrl px-3 py-2" id="btnReset" onclick="resetSimulation()" title="Reset">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </button>
+                        </div>
+
+                        <!-- Section 2: Telemetry Instruments -->
+                        <div class="d-flex align-items-center flex-grow-1 justify-content-around px-2 border-end" style="border-color: var(--border-color) !important;">
+                            <div class="d-flex align-items-center gap-4 py-1">
+                                <div class="px-2 text-center">
+                                    <span class="d-block small fw-bold text-muted text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">X Position</span>
+                                    <span class="fw-bold text-primary font-mono" id="tele-x" style="font-family: var(--hud-font); font-size: 1.15rem;">0.0</span> <span class="small text-muted">cm</span>
+                                </div>
+                                <div class="px-2 text-center">
+                                    <span class="d-block small fw-bold text-muted text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Y Position</span>
+                                    <span class="fw-bold text-primary font-mono" id="tele-y" style="font-family: var(--hud-font); font-size: 1.15rem;">0.0</span> <span class="small text-muted">cm</span>
+                                </div>
+                                <div class="px-2 text-center">
+                                    <span class="d-block small fw-bold text-muted text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Altitude (Z)</span>
+                                    <span class="fw-bold text-warning font-mono" id="tele-z" style="font-family: var(--hud-font); font-size: 1.15rem;">0.0</span> <span class="small text-muted">cm</span>
+                                </div>
+                                <div class="px-2 text-center">
+                                    <span class="d-block small fw-bold text-muted text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Heading</span>
+                                    <span class="fw-bold text-info font-mono" id="tele-yaw" style="font-family: var(--hud-font); font-size: 1.15rem;">0</span> <span class="small text-muted">deg</span>
+                                </div>
+                                <div class="px-2 text-center">
+                                    <span class="d-block small fw-bold text-muted text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Speed</span>
+                                    <span class="fw-bold text-light font-mono" style="font-family: var(--hud-font); font-size: 1.15rem;"><span id="tele-speed">0.0</span></span> <span class="small text-muted">cm/s</span>
+                                    <div class="progress bg-dark mt-1" style="height: 4px; width: 60px; margin: 0 auto;">
+                                        <div id="speed-progress" class="progress-bar bg-info" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                                <div class="px-2 text-center" style="min-width: 120px;">
+                                    <span class="d-block small fw-bold text-muted text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Battery</span>
+                                    <div class="d-flex align-items-center justify-content-center gap-2">
+                                        <span class="fw-bold text-success" id="battery-pct">100%</span>
+                                        <div class="progress bg-dark flex-grow-1" style="height: 6px; width: 50px;">
+                                            <div id="tele-battery" class="progress-bar bg-success" role="progressbar" style="width: 100%;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Gamepad Controller -->
+                        <div class="d-flex align-items-center">
+                            <div class="remote-body-compact d-flex align-items-center gap-2">
+                                <span class="small fw-bold text-uppercase text-muted d-none d-xxl-inline-block me-1"><i class="fa-solid fa-gamepad me-1 text-primary"></i>Ghost Remote</span>
+                                <div class="remote-body" style="height: 70px; border-radius: 35px; padding: 5px 10px; max-width: 200px;">
+                                    <!-- Left joystick (D-Pad representation) -->
+                                    <div class="d-pad" style="width: 50px; height: 50px;">
+                                        <div class="dp-btn dp-up" style="top: 1px; left: 16px; font-size: 0.7rem;" onclick="Simulation.moveForward(30); appendLog('Manual: Move Forward 30cm', 'info')" title="Forward"><i class="fa-solid fa-caret-up"></i></div>
+                                        <div class="dp-btn dp-left" style="left: 1px; top: 16px; font-size: 0.7rem;" onclick="Simulation.moveLeft(30); appendLog('Manual: Move Left 30cm', 'info')" title="Left"><i class="fa-solid fa-caret-left"></i></div>
+                                        <div class="dp-center" style="width: 20px; height: 20px; top: 14px; left: 14px;"></div>
+                                        <div class="dp-btn dp-right" style="right: 1px; top: 16px; font-size: 0.7rem;" onclick="Simulation.moveRight(30); appendLog('Manual: Move Right 30cm', 'info')" title="Right"><i class="fa-solid fa-caret-right"></i></div>
+                                        <div class="dp-btn dp-down" style="bottom: 1px; left: 16px; font-size: 0.7rem;" onclick="Simulation.moveBackward(30); appendLog('Manual: Move Backward 30cm', 'info')" title="Backward"><i class="fa-solid fa-caret-down"></i></div>
+                                    </div>
+                                    
+                                    <!-- Middle Buttons (Power) -->
+                                    <div class="remote-center">
+                                        <div class="power-btn" style="width: 18px; height: 18px; font-size: 0.5rem;" onclick="resetSimulation()" title="Power Reset"><i class="fa-solid fa-power-off"></i></div>
+                                        <div class="remote-logo" style="font-size: 0.45rem; margin-top: 2px;">G2</div>
+                                    </div>
+
+                                    <!-- Right action buttons (Event Triggers 1,2,3,4) -->
+                                    <div class="action-buttons" style="width: 50px; height: 50px;">
+                                        <div class="act-btn btn-1" style="width: 14px; height: 14px; font-size: 0.5rem; top: 1px; left: 17px;" onclick="pressControllerButton('1')" title="Trigger Button 1 Event">1</div>
+                                        <div class="act-btn btn-2" style="width: 14px; height: 14px; font-size: 0.5rem; left: 1px; top: 17px;" onclick="pressControllerButton('2')" title="Trigger Button 2 Event">2</div>
+                                        <div class="act-btn btn-3" style="width: 14px; height: 14px; font-size: 0.5rem; right: 1px; top: 17px;" onclick="pressControllerButton('3')" title="Trigger Button 3 Event">3</div>
+                                        <div class="act-btn btn-4" style="width: 14px; height: 14px; font-size: 0.5rem; bottom: 1px; left: 17px;" onclick="pressControllerButton('4')" title="Trigger Button 4 Event">4</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Row: Workspace and 3D Simulation -->
+        <div class="row flex-grow-1 g-3 px-2 mb-2" style="min-height: 0;">
+            <!-- Left Panel: Blockly Workspace -->
+            <div class="col-xl-7 col-lg-7 col-md-12 h-100 d-flex flex-column py-1">
+                <div class="card glass-card h-100 d-flex flex-column">
+                    <div class="card-header d-flex justify-content-between align-items-center py-1">
+                        <!-- Navigation Tabs for Code, Costumes, Sounds, Python -->
+                        <ul class="nav nav-tabs card-header-tabs border-bottom-0" id="workspaceTabs" role="tablist">
+                            <li class="nav-item">
+                                <button class="nav-link active fw-bold py-2 px-3 border-0 text-success d-flex align-items-center" id="blocks-tab" data-bs-toggle="tab" data-bs-target="#blocks-panel" type="button" role="tab" onclick="switchWorkspaceTab('blocks')">
+                                    <i class="fa-solid fa-puzzle-piece me-2"></i>Code
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link fw-bold py-2 px-3 border-0 text-muted d-flex align-items-center" id="costumes-tab" data-bs-toggle="tab" data-bs-target="#costumes-panel" type="button" role="tab" onclick="switchWorkspaceTab('costumes')">
+                                    <i class="fa-solid fa-paintbrush me-2"></i>Costumes
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link fw-bold py-2 px-3 border-0 text-muted d-flex align-items-center" id="sounds-tab" data-bs-toggle="tab" data-bs-target="#sounds-panel" type="button" role="tab" onclick="switchWorkspaceTab('sounds')">
+                                    <i class="fa-solid fa-volume-high me-2"></i>Sounds
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link fw-bold py-2 px-3 border-0 text-muted d-flex align-items-center" id="python-tab" data-bs-toggle="tab" data-bs-target="#python-panel" type="button" role="tab" onclick="switchWorkspaceTab('python')">
+                                    <i class="fa-brands fa-python me-2 text-primary"></i>python
+                                </button>
+                            </li>
+                        </ul>
+                        <button class="btn btn-sm btn-danger px-3" onclick="resetWorkspace()" title="Clear All Blocks">
+                            <i class="fa-solid fa-trash-can me-1"></i>Clear
+                        </button>
+                    </div>
+                    <div class="card-body p-0 flex-grow-1 position-relative tab-content">
+                        <!-- Panel 1: Blocks -->
+                        <div class="tab-pane fade show active position-absolute top-0 start-0 w-100 h-100" id="blocks-panel" role="tabpanel">
+                            <div id="blocklyDiv" class="w-100 h-100"></div>
+                        </div>
+                        <!-- Panel 2: Costumes (Arena Designer) -->
+                        <div class="tab-pane fade position-absolute top-0 start-0 w-100 h-100 p-3 bg-dark-glass overflow-auto" id="costumes-panel" role="tabpanel" style="background: var(--panel-bg); color: var(--text-color);">
+                            <div class="row h-100">
+                                <!-- Spawner Panel -->
+                                <div class="col-md-5 border-end pe-3 d-flex flex-column" style="border-color: var(--border-color) !important;">
+                                    <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-circle-plus me-2"></i>Insert Obstacles</h6>
+                                    <div class="d-grid gap-2 mb-3">
+                                        <button class="btn btn-outline-danger text-start d-flex align-items-center justify-content-between py-2" onclick="spawnObstacle('pillar')">
+                                            <span><i class="fa-solid fa-square-poll-vertical me-2"></i>Pillar (เสา)</span>
+                                            <i class="fa-solid fa-circle-plus"></i>
+                                        </button>
+                                        <button class="btn btn-outline-info text-start d-flex align-items-center justify-content-between py-2" onclick="spawnObstacle('wall')">
+                                            <span><i class="fa-solid fa-border-all me-2"></i>Wall (กำแพง)</span>
+                                            <i class="fa-solid fa-circle-plus"></i>
+                                        </button>
+                                        <button class="btn btn-outline-warning text-start d-flex align-items-center justify-content-between py-2" onclick="spawnObstacle('gate')">
+                                            <span><i class="fa-solid fa-circle-notch me-2"></i>Hoop Gate (ตะกร้า/ห่วง)</span>
+                                            <i class="fa-solid fa-circle-plus"></i>
+                                        </button>
+                                        <button class="btn btn-outline-success text-start d-flex align-items-center justify-content-between py-2" onclick="spawnObstacle('target')">
+                                            <span><i class="fa-solid fa-bullseye me-2"></i>Target Pad (เป้าหมายจอด)</span>
+                                            <i class="fa-solid fa-circle-plus"></i>
+                                        </button>
+                                    </div>
+                                    <div class="alert alert-secondary py-2 px-3 small border-0 mt-auto" style="background: var(--bg-color); color: var(--text-muted);">
+                                        <i class="fa-solid fa-info-circle me-1"></i> Add obstacles, then adjust their positions and parameters using the editor sliders on the right.
+                                    </div>
+                                </div>
+                                <!-- Obstacle Manager Panel -->
+                                <div class="col-md-7 ps-3 d-flex flex-column h-100">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6 class="fw-bold mb-0 text-success"><i class="fa-solid fa-sliders me-2"></i>Arena Designer</h6>
+                                        <button class="btn btn-xs btn-outline-danger py-0 px-2" onclick="clearAllCustomObstacles()" style="font-size: 0.75rem;">Clear All</button>
+                                    </div>
+                                    <div class="flex-grow-1 overflow-auto pe-1" id="obstacleList" style="max-height: calc(100% - 30px);">
+                                        <div class="text-center text-muted py-5 small" id="noObstaclesMsg">
+                                            <i class="fa-solid fa-compass-drafting fs-3 mb-2 d-block text-secondary"></i>No obstacles in the arena yet.<br>Click on the left to spawn objects.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Panel 3: Sounds (Audio Soundboard) -->
+                        <div class="tab-pane fade position-absolute top-0 start-0 w-100 h-100 p-3 bg-dark-glass overflow-auto" id="sounds-panel" role="tabpanel" style="background: var(--panel-bg); color: var(--text-color);">
+                            <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-music me-2"></i>Interactive Sound Board</h6>
+                            <p class="small text-muted mb-4">Click below to test the drone audio synthesizer and sensor trigger sounds:</p>
+                            <div class="row g-3">
+                                <div class="col-sm-6">
+                                    <button class="btn btn-outline-secondary w-100 py-3 text-start d-flex align-items-center gap-3" onclick="playBeep(440, 200, 'sine')" style="border-color: var(--border-color); color: var(--text-color);">
+                                        <i class="fa-solid fa-bell fs-4 text-warning"></i>
+                                        <div>
+                                            <div class="fw-bold small">Controller Beep</div>
+                                            <div class="text-muted" style="font-size: 0.65rem;">Simple 440Hz buzz tone</div>
+                                        </div>
+                                    </button>
+                                </div>
+                                <div class="col-sm-6">
+                                    <button class="btn btn-outline-secondary w-100 py-3 text-start d-flex align-items-center gap-3" onclick="playBeep(880, 80, 'sine'); setTimeout(() => playBeep(1200, 150, 'sine'), 100)" style="border-color: var(--border-color); color: var(--text-color);">
+                                        <i class="fa-solid fa-camera fs-4 text-primary"></i>
+                                        <div>
+                                            <div class="fw-bold small">Camera Shutter</div>
+                                            <div class="text-muted" style="font-size: 0.65rem;">Two-tone shutter shutter click</div>
+                                        </div>
+                                    </button>
+                                </div>
+                                <div class="col-sm-6">
+                                    <button class="btn btn-outline-secondary w-100 py-3 text-start d-flex align-items-center gap-3" onclick="playDroneTakeoffSound()" style="border-color: var(--border-color); color: var(--text-color);">
+                                        <i class="fa-solid fa-wind fs-4 text-info"></i>
+                                        <div>
+                                            <div class="fw-bold small">Motor Hum</div>
+                                            <div class="text-muted" style="font-size: 0.65rem;">Ascending frequency takeoff hum</div>
+                                        </div>
+                                    </button>
+                                </div>
+                                <div class="col-sm-6">
+                                    <button class="btn btn-outline-secondary w-100 py-3 text-start d-flex align-items-center gap-3" onclick="playCrashSound()" style="border-color: var(--border-color); color: var(--text-color);">
+                                        <i class="fa-solid fa-burst fs-4 text-danger"></i>
+                                        <div>
+                                            <div class="fw-bold small">Crash Impact</div>
+                                            <div class="text-muted" style="font-size: 0.65rem;">Low-pitch white noise crash sweep</div>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Panel 4: Python Code -->
+                        <div class="tab-pane fade position-absolute top-0 start-0 w-100 h-100 bg-dark" id="python-panel" role="tabpanel" style="overflow: auto;">
+                            <pre class="m-0 p-3 text-light h-100 overflow-auto" id="pythonCodeArea" style="font-family: var(--hud-font); font-size: 0.9rem; line-height: 1.5; background: #0f172a;"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: 3D Simulator -->
+            <div class="col-xl-5 col-lg-5 col-md-12 h-100 d-flex flex-column py-1">
+                <div class="card glass-card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center py-2">
+                        <span class="fw-bold d-flex align-items-center">
+                            <i class="fa-solid fa-radar text-primary me-2 radar-pulse"></i>3D Simulation Area
+                        </span>
+                        <div class="d-flex align-items-center">
+                            <span class="small text-muted me-2">Speed:</span>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-outline-secondary" onclick="setSpeed(1)">1x</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="setSpeed(2)">2x</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="setSpeed(4)">4x</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-0 position-relative overflow-hidden">
+                        <div id="canvas-container" class="position-absolute top-0 start-0 w-100 h-100"></div>
+                        
+                        <!-- Radar Grid overlay effect -->
+                        <div class="radar-scanlines"></div>
+                        
+                        <!-- Mini Map Overlay -->
+                        <div class="mini-map-container" id="miniMap">
+                            <div class="mini-map-title">RADAR MINI MAP</div>
+                            <div class="mini-map-radar">
+                                <div class="map-drone" id="mapDrone"></div>
+                                <div class="map-target" id="mapTarget"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Row: Telemetry Logs -->
+        <div class="row g-3 px-2 flex-shrink-0" id="logsRow" style="height: 160px; transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+            <div class="col-12 h-100 pb-2">
+                <div class="card glass-card h-100 d-flex flex-column" style="overflow: hidden;">
+                    <div class="card-header py-1 bg-transparent border-bottom-0 d-flex justify-content-between align-items-center">
+                        <span class="small fw-bold text-uppercase text-muted tracking-wider"><i class="fa-solid fa-terminal me-2 text-success"></i>Telemetry Logs</span>
+                        <button class="btn btn-sm btn-link p-0 text-muted" onclick="toggleLogs()" title="Toggle Logs Drawer">
+                            <i class="fa-solid fa-chevron-down" id="logToggleIcon"></i>
+                        </button>
+                    </div>
+                    <div class="card-body p-2 flex-grow-1 position-relative">
+                        <div class="log-container position-absolute top-0 start-0 w-100 h-100 p-2" id="logArea">
+                            <!-- Live console log inputs -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mission Score Modal -->
+    <div class="modal fade" id="scoreModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-card">
+                <div class="modal-header border-bottom-0">
+                    <h5 class="modal-title fw-bold text-success"><i class="fa-solid fa-trophy me-2"></i>Mission Complete!</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <div class="stars text-warning fs-1 mb-3 animate-bounce" id="scoreStars">
+                        ★★★★★
+                    </div>
+                    <h2 class="fw-bold mb-3 text-gradient-success">Score: <span id="scoreValue">100</span>/100</h2>
+                    <div class="card bg-dark-glass border-0 p-3 mx-4 rounded-3 text-start small">
+                        <div class="d-flex justify-content-between mb-2"><span>Blocks used:</span> <strong id="scoreBlocks" class="text-info">0</strong></div>
+                        <div class="d-flex justify-content-between mb-2"><span>Flight Path Precision:</span> <strong class="text-success">Excellent (98%)</strong></div>
+                        <div class="d-flex justify-content-between"><span>Mission Status:</span> <strong class="text-warning">Passed</strong></div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-primary w-100 py-2 fw-bold" data-bs-dismiss="modal">Continue flight training</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Dashboard Modal -->
+    <div class="modal fade" id="teacherModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content glass-card">
+                <div class="modal-header border-bottom-0">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-chalkboard-user text-warning me-2"></i>Teacher Control Center</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="nav nav-pills nav-fill mb-3" id="teacherTab" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-bs-toggle="pill" href="#manageMissions"><i class="fa-solid fa-folder-plus me-2"></i>Manage Lessons</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="pill" href="#studentScores"><i class="fa-solid fa-graduation-cap me-2"></i>Student Progress</a>
+                        </li>
+                    </ul>
+                    <div class="tab-content mt-3 p-3 bg-dark-glass rounded-3">
+                        <div class="tab-pane fade show active" id="manageMissions">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="mb-0 fw-bold">Active Flight Missions</h6>
+                                <button class="btn btn-sm btn-primary"><i class="fa-solid fa-plus me-1"></i>Create Mission</button>
+                            </div>
+                            <table class="table table-dark table-hover align-middle small">
+                                <thead>
+                                    <tr>
+                                        <th>Mission ID</th>
+                                        <th>Mission Title</th>
+                                        <th>Max Score</th>
+                                        <th>Block limit</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>Ghost II Demo Flight Pattern</td>
+                                        <td>100</td>
+                                        <td>No limit</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-warning py-0"><i class="fa-solid fa-edit"></i></button>
+                                            <button class="btn btn-sm btn-outline-danger py-0"><i class="fa-solid fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>2</td>
+                                        <td>Calibrate & Snapshot</td>
+                                        <td>100</td>
+                                        <td>4 blocks</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-warning py-0"><i class="fa-solid fa-edit"></i></button>
+                                            <button class="btn btn-sm btn-outline-danger py-0"><i class="fa-solid fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="tab-pane fade" id="studentScores">
+                            <h6 class="fw-bold mb-3">Recent Class Submissions</h6>
+                            <div class="table-responsive small">
+                                <table class="table table-dark table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Student Name</th>
+                                            <th>Mission ID</th>
+                                            <th>Blocks Used</th>
+                                            <th>Final Score</th>
+                                            <th>Flight Replay</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Jane Doe</td>
+                                            <td>Mission 1</td>
+                                            <td>12 blocks</td>
+                                            <td><span class="text-success fw-bold">95/100</span></td>
+                                            <td><button class="btn btn-xs btn-outline-info py-0 px-2 small">Replay</button></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard Modal -->
+    <div class="modal fade" id="adminModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content glass-card">
+                <div class="modal-header border-bottom-0">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-gear text-primary me-2"></i>Global Systems Dashboard</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3 text-center mb-4">
+                        <div class="col-md-4">
+                            <div class="p-3 bg-dark-glass rounded-3">
+                                <h6>Total Users</h6>
+                                <h3 class="fw-bold text-info">150</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-dark-glass rounded-3">
+                                <h6>Active Flights Today</h6>
+                                <h3 class="fw-bold text-success">43</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-dark-glass rounded-3">
+                                <h6>Server Load</h6>
+                                <h3 class="fw-bold text-warning">2.4%</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <h6 class="fw-bold mb-2">Export Data Files</h6>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-info d-flex align-items-center"><i class="fa-solid fa-file-pdf me-2"></i>Export class statistics (PDF)</button>
+                        <button class="btn btn-outline-success d-flex align-items-center"><i class="fa-solid fa-file-excel me-2"></i>Export grading tables (Excel)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Blockly Core and Generators -->
+    <script src="https://unpkg.com/blockly/blockly_compressed.js"></script>
+    <script src="https://unpkg.com/blockly/blocks_compressed.js"></script>
+    <script src="https://unpkg.com/blockly/javascript_compressed.js"></script>
+    <script src="https://unpkg.com/blockly/python_compressed.js"></script>
+    <script src="https://unpkg.com/blockly/msg/en.js"></script>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- Custom Scripts -->
+    <script src="blockly.js"></script>
+    <script src="droneSimulator.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
